@@ -1,47 +1,16 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import PostGridCard from '@/components/PostGridCard.astro';
-import Pagination from '@/components/Pagination.astro';
-import { getCollection } from 'astro:content';
-
-const pageSize = 9;
+import Listing from "@/components/blog/Listing.astro";
+import { categories } from "@/config/taxonomy";
+import { getPosts } from "@/lib/posts";
 
 export async function getStaticPaths() {
-  const pageSize = 9;
-  const allPosts = await getCollection('posts', ({ data }) => !data.draft);
-  const categories = [...new Set(allPosts.flatMap(p => p.data.categories))];
-
-  return categories.flatMap(category => {
-    const posts = allPosts
-      .filter(p => p.data.categories.includes(category))
-      .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-
-    const lastPage = Math.ceil(posts.length / pageSize);
-
-    return Array.from({ length: Math.max(0, lastPage - 1) }, (_, i) => {
-      const currentPage = i + 2;
-      return {
-        params: { category, page: String(currentPage) },
-        props: {
-          posts: posts.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-          category,
-          currentPage,
-          lastPage,
-        },
-      };
-    });
+  const all = await getPosts();
+  return categories.flatMap((term) => {
+    const posts = all.filter((post) => post.categories.includes(term.slug));
+    return Array.from({ length: Math.max(0, Math.ceil(posts.length / 9) - 1) }, (_, i) => i + 2).map((page) => ({ params: { category: term.slug, page: String(page) }, props: { term, posts } }));
   });
 }
 
-const { posts, category, currentPage, lastPage } = Astro.props;
+const { term, posts } = Astro.props;
 ---
-<BaseLayout title={`Category: ${category} — Page ${currentPage}`}>
-  <p class="text-sm text-[var(--ink-soft)] mb-2">
-    <a href="/categories/" class="hover:text-[var(--accent)]">Categories</a> / {category}
-  </p>
-  <h1 class="hero-weight text-4xl mb-8">{category}</h1>
-  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-    {posts.map((post: any) => <PostGridCard post={post} />)}
-  </div>
-  <Pagination currentPage={currentPage} lastPage={lastPage} basePath={`/categories/${category}/`} />
-</BaseLayout>
+<Listing title={term.name} lead={term.description} posts={posts} current={Number(Astro.params.page)} base={`/categories/${term.slug}/`} />

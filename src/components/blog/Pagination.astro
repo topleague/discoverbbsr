@@ -1,0 +1,16 @@
+---
+interface Props {
+  current: number;
+  last: number;
+  base: string;
+}
+const { current, last, base } = Astro.props;
+const url = (n: number) => (n === 1 ? base || "/" : `${base || "/"}page/${n}/`);
+---
+{last > 1 && (
+  <nav class="shell mt-16 flex items-center justify-center gap-4" aria-label="Pagination">
+    {current > 1 && <a href={url(current - 1)} class="btn btn-quiet btn-sm">Newer</a>}
+    <span class="text-sm text-muted">Page {current} of {last}</span>
+    {current < last && <a href={url(current + 1)} class="btn btn-quiet btn-sm">Older</a>}
+  </nav>
+)}

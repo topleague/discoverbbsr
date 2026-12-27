@@ -1,0 +1,16 @@
+---
+import Listing from "@/components/blog/Listing.astro";
+import { tags } from "@/config/taxonomy";
+import { getPosts } from "@/lib/posts";
+
+export async function getStaticPaths() {
+  const all = await getPosts();
+  return tags.flatMap((term) => {
+    const posts = all.filter((post) => post.tags.includes(term.slug));
+    return posts.length ? [{ params: { tag: term.slug }, props: { term, posts } }] : [];
+  });
+}
+
+const { term, posts } = Astro.props;
+---
+<Listing title={term.name} lead={`Pieces tagged ${term.name}.`} posts={posts} current={1} base={`/tags/${term.slug}/`} />

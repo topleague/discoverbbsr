@@ -1,0 +1,22 @@
+---
+import PostGrid from "@/components/blog/PostGrid.astro";
+import Pagination from "@/components/blog/Pagination.astro";
+import PageHeader from "@/components/ui/PageHeader.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import type { Post } from "@/lib/posts";
+
+interface Props {
+  title: string;
+  lead: string;
+  posts: Post[];
+  current: number;
+  base: string;
+}
+const { title, lead, posts, current, base } = Astro.props;
+const crumbs = [{ label: "Home", href: "/" }, { label: title }];
+---
+<BaseLayout title={current > 1 ? `${title} - Page ${current}` : title} description={lead}>
+  <PageHeader title={title} lead={lead} crumbs={crumbs} />
+  <PostGrid posts={posts.slice((current - 1) * 9, current * 9)} />
+  <Pagination current={current} last={Math.ceil(posts.length / 9)} base={base} />
+</BaseLayout>

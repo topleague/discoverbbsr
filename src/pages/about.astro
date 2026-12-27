@@ -1,26 +1,77 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
+import { Image } from "astro:assets";
+import aboutImage from "@/assets/about.jpg";
+import PageHeader from "@/components/ui/PageHeader.astro";
+import { siteConfig } from "@/config/site";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { withBreadcrumbs } from "@/lib/schema";
+
+const crumbs = [{ label: "Home", href: "/" }, { label: "About" }];
+const principles = [
+  {
+    title: "Published when ready",
+    text: "No schedule to feed. A story goes out when it is ready.",
+  },
+  {
+    title: "Nothing in the way",
+    text: "No pop-ups or infinite scroll. Just stories, photographs, and room to think.",
+  },
+  {
+    title: "Independent",
+    text: "A local publication, written for the people who love this city.",
+  },
+];
 ---
 
-<BaseLayout title="About Discover Bhubaneswar">
-  <article class="prose">
-    <h1 class="hero-weight text-4xl mb-8">About Discover Bhubaneswar</h1>
+<BaseLayout
+  title="About"
+  description={`About ${siteConfig.name}: stories of the people and places of Bhubaneswar.`}
+  structuredData={withBreadcrumbs(
+    { "@type": "AboutPage", name: `About ${siteConfig.name}` },
+    crumbs,
+  )}
+>
+  <PageHeader title="A quiet magazine about our city." crumbs={crumbs} />
 
-    <p>
-      Discover Bhubaneswar is a publication dedicated to the city of
-      Bhubaneswar and the wider state of Odisha. It brings together stories
-      about the places, people, culture and events that shape this part of India.
-    </p>
+  <div class="shell grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[1fr_minmax(0,42rem)] lg:gap-20">
+    <div class="relative">
+      <div class="media aspect-[16/10] shadow-[var(--shadow-card)] lg:absolute lg:inset-0 lg:aspect-auto">
+        <Image
+          src={aboutImage}
+          alt="Shelves of books in a quiet, sunlit library reading room."
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 64rem) 30rem, 92vw"
+          quality={72}
+          class="object-[70%_50%]"
+        />
+      </div>
+    </div>
+    <div class="prose-article">
+      <p>
+        Discover Bhubaneswar is a publication dedicated to the city of Bhubaneswar and the wider state of Odisha.
+        It brings together stories about the places, people, culture and events that shape this part of India.
+      </p>
+      <h2 id="what-we-publish">What we publish</h2>
+      <p>
+        From local food and heritage to inspiring personalities, urban development, travel and everyday city life.
+        Our archive holds articles, interviews, photographs and perspectives documenting a changing city.
+      </p>
+    </div>
+  </div>
 
-    <p>
-      From local food and heritage to inspiring personalities, urban
-      development, travel and everyday city life, we explore the many
-      stories that make Bhubaneswar and Odisha worth discovering.
-    </p>
+  <section class="shell mt-24" aria-labelledby="principles-title">
+    <h2 id="principles-title" class="serif text-section font-normal">
+      How we work
+    </h2>
+    <ol class="mt-10 grid gap-10 md:grid-cols-3 md:gap-12">
+      {principles.map((item, index) => (
+        <li>
+          <span class="font-mono text-sm text-muted">0{index + 1}</span>
+          <h3 class="serif mt-3 text-title font-medium">{item.title}</h3>
+          <p class="mt-3 leading-relaxed text-body">{item.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
 
-    <p>
-      Our archive brings together articles, interviews, photographs and
-      perspectives documenting the city and its changing landscape.
-    </p>
-  </article>
 </BaseLayout>
